@@ -1,0 +1,28 @@
+table param_indicador
+	lineageTag: cb4e1676-cc21-52dc-a508-0d78de5b2080
+	sourceLineageTag: [dbo].[param_indicador]
+
+	column indicador_ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1040d020-e9a3-59dd-988b-de72332112ca
+		sourceLineageTag: indicador_ordre
+		summarizeBy: none
+		sourceColumn: indicador_ordre
+
+	column indicador
+		dataType: string
+		lineageTag: 65384f50-b910-513d-b98b-825c277233f9
+		sourceLineageTag: indicador
+		summarizeBy: none
+		sourceColumn: indicador
+		sortByColumn: indicador_ordre
+
+	partition param_indicador = entity
+		mode: directLake
+		source
+			entityName: param_indicador
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_sardanes'
+

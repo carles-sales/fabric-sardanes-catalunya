@@ -1,0 +1,206 @@
+table fact_sardana
+	lineageTag: a275c218-f987-56d2-841f-f18fc28755fe
+	sourceLineageTag: [dbo].[fact_sardana]
+
+	column sardana_id
+		dataType: string
+		isHidden
+		lineageTag: aa242ac3-4c91-5813-816d-05748a347702
+		sourceLineageTag: sardana_id
+		summarizeBy: none
+		sourceColumn: sardana_id
+
+	column compositor_id
+		dataType: string
+		isHidden
+		lineageTag: 8c2d1a26-9616-5b36-bd31-c2e106d3b4ad
+		sourceLineageTag: compositor_id
+		summarizeBy: none
+		sourceColumn: compositor_id
+
+	column comarca_codi
+		dataType: string
+		isHidden
+		lineageTag: 03416c6f-d16d-555c-af1c-a89012a9f555
+		sourceLineageTag: comarca_codi
+		summarizeBy: none
+		sourceColumn: comarca_codi
+
+	column any_estrena
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ff533931-8cab-5026-aae1-29381c5bbabe
+		sourceLineageTag: any_estrena
+		summarizeBy: none
+		sourceColumn: any_estrena
+
+	/// Títol de la sardana.
+	column titol
+		dataType: string
+		lineageTag: 6c2065c5-151a-5ba6-8885-bc4fe24ff430
+		sourceLineageTag: titol
+		summarizeBy: none
+		sourceColumn: titol
+		sortByColumn: titol_ordre
+
+	/// Títol en minúscules i sense signes al començament, per ordenar.
+	column titol_ordre
+		dataType: string
+		isHidden
+		lineageTag: b05ff5b1-1b77-5806-842d-a08aae4012bd
+		sourceLineageTag: titol_ordre
+		summarizeBy: none
+		sourceColumn: titol_ordre
+
+	/// Compassos dels curts.
+	column curts
+		dataType: int64
+		formatString: 0
+		displayFolder: Tiratge
+		lineageTag: c89217f6-e474-5f4c-9824-dc5a4cfb1623
+		sourceLineageTag: curts
+		summarizeBy: none
+		sourceColumn: curts
+
+	/// Compassos dels llargs.
+	column llargs
+		dataType: int64
+		formatString: 0
+		displayFolder: Tiratge
+		lineageTag: 6b2b5acc-d375-5c02-9082-44805b692b0a
+		sourceLineageTag: llargs
+		summarizeBy: none
+		sourceColumn: llargs
+
+	/// Curts × llargs.
+	column tiratge
+		dataType: string
+		displayFolder: Tiratge
+		lineageTag: da98644d-3db2-51a0-80b0-17277c2dbfb7
+		sourceLineageTag: tiratge
+		summarizeBy: none
+		sourceColumn: tiratge
+
+	/// Data d’estrena, només quan se’n sap el dia.
+	column data_estrena
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: f7296267-8f6b-5ad7-8903-9f5dcceae7b7
+		sourceLineageTag: data_estrena
+		summarizeBy: none
+		sourceColumn: data_estrena
+
+	column n_compositors
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cd6c22cf-028c-514a-9bbb-08399a5e3a26
+		sourceLineageTag: n_compositors
+		summarizeBy: none
+		sourceColumn: n_compositors
+
+	column te_compositor
+		dataType: boolean
+		isHidden
+		lineageTag: 96db2a3f-6cd7-5cdf-a3ac-fffd205c5388
+		sourceLineageTag: te_compositor
+		summarizeBy: none
+		sourceColumn: te_compositor
+
+	column te_tiratge
+		dataType: boolean
+		isHidden
+		lineageTag: 87109e40-d100-5bae-8a1f-3b4796a287e2
+		sourceLineageTag: te_tiratge
+		summarizeBy: none
+		sourceColumn: te_tiratge
+
+	column te_any
+		dataType: boolean
+		isHidden
+		lineageTag: 9a627c8f-9203-5230-9ed1-ae0c18167d87
+		sourceLineageTag: te_any
+		summarizeBy: none
+		sourceColumn: te_any
+
+	column te_lloc
+		dataType: boolean
+		isHidden
+		lineageTag: 8a9d53d0-e10b-54d0-ab67-1c9a295d43b7
+		sourceLineageTag: te_lloc
+		summarizeBy: none
+		sourceColumn: te_lloc
+
+	column te_tot
+		dataType: boolean
+		isHidden
+		lineageTag: b67b78c4-e8ad-52be-a00b-998cd55611c6
+		sourceLineageTag: te_tot
+		summarizeBy: none
+		sourceColumn: te_tot
+
+	column url_wikidata
+		dataType: string
+		displayFolder: Enllaços
+		lineageTag: e741b4cc-736b-5623-b740-8110bce51307
+		sourceLineageTag: url_wikidata
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: url_wikidata
+
+	/// Fitxa a Boig per la sardana.
+	column url_boig
+		dataType: string
+		displayFolder: Enllaços
+		lineageTag: 927fd60e-5fd9-59bf-b3cd-3917bd77346b
+		sourceLineageTag: url_boig
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: url_boig
+
+	/// Fitxa a Músics per la cobla.
+	column url_mpc
+		dataType: string
+		displayFolder: Enllaços
+		lineageTag: 60fc7189-6501-5c8b-886a-02f82ea50338
+		sourceLineageTag: url_mpc
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: url_mpc
+
+	/// Enllaç comprovat a Spotify (només una selecció).
+	column url_spotify
+		dataType: string
+		displayFolder: Enllaços
+		lineageTag: d9ff18e1-cd59-529f-b9e1-335f89fa3473
+		sourceLineageTag: url_spotify
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: url_spotify
+
+	/// «Amb enllaç» si la sardana té un enllaç comprovat a Spotify.
+	column spotify
+		dataType: string
+		displayFolder: Enllaços
+		lineageTag: d1c1c648-2197-5a68-8167-ff66ecfc6c2c
+		sourceLineageTag: spotify
+		summarizeBy: none
+		sourceColumn: spotify
+
+	/// Text on busca el cercador: títol, compositor, any d’estrena i tiratge, amb accents i sense.
+	column cerca
+		dataType: string
+		isHidden
+		lineageTag: d661dcda-c213-5059-8592-145bbfa74368
+		sourceLineageTag: cerca
+		summarizeBy: none
+		sourceColumn: cerca
+
+	partition fact_sardana = entity
+		mode: directLake
+		source
+			entityName: fact_sardana
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_sardanes'
+

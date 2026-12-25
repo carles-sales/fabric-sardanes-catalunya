@@ -1,0 +1,134 @@
+table dim_compositor
+	lineageTag: d5dd06c9-5770-52ec-b14b-d858b1214897
+	sourceLineageTag: [dbo].[dim_compositor]
+
+	column compositor_id
+		dataType: string
+		isHidden
+		lineageTag: df1d8eea-904b-5ecf-8947-1d1419b1b6be
+		sourceLineageTag: compositor_id
+		summarizeBy: none
+		sourceColumn: compositor_id
+
+	/// Nom del compositor.
+	column compositor
+		dataType: string
+		lineageTag: 39ee9e25-0d5c-5e0f-9886-6b689126b8db
+		sourceLineageTag: compositor
+		summarizeBy: none
+		sourceColumn: compositor
+
+	column any_naixement
+		dataType: int64
+		formatString: 0
+		lineageTag: 61483070-8fba-5a68-bce1-c55f8e8987fe
+		sourceLineageTag: any_naixement
+		summarizeBy: none
+		sourceColumn: any_naixement
+
+	column any_mort
+		dataType: int64
+		formatString: 0
+		lineageTag: fb5fcec2-612c-5eff-a672-0e57d22b9df2
+		sourceLineageTag: any_mort
+		summarizeBy: none
+		sourceColumn: any_mort
+
+	/// Any de naixement i de mort.
+	column anys_vida
+		dataType: string
+		lineageTag: be9b9c8d-825f-5362-814b-329aadf2d875
+		sourceLineageTag: anys_vida
+		summarizeBy: none
+		sourceColumn: anys_vida
+
+	column decada_naixement
+		dataType: int64
+		formatString: 0
+		lineageTag: b76f5fa8-858a-5b14-b4d4-a60286471f24
+		sourceLineageTag: decada_naixement
+		summarizeBy: none
+		sourceColumn: decada_naixement
+
+	column sexe
+		dataType: string
+		lineageTag: 1497cc0c-54f0-5734-8e79-3c24a50d79a7
+		sourceLineageTag: sexe
+		summarizeBy: none
+		sourceColumn: sexe
+
+	column lloc_naixement
+		dataType: string
+		displayFolder: Lloc de naixement
+		lineageTag: ae9ce6c4-4259-5930-bd86-f711db18111e
+		sourceLineageTag: lloc_naixement
+		summarizeBy: none
+		sourceColumn: lloc_naixement
+
+	column pais_naixement
+		dataType: string
+		displayFolder: Lloc de naixement
+		lineageTag: fda5c9af-30a4-5520-9189-160f9d9bb255
+		sourceLineageTag: pais_naixement
+		summarizeBy: none
+		sourceColumn: pais_naixement
+
+	column lloc_lat
+		dataType: double
+		displayFolder: Lloc de naixement
+		lineageTag: bfe8a653-193b-5be3-ba0c-da8d6e39a645
+		sourceLineageTag: lloc_lat
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: lloc_lat
+
+	column lloc_lon
+		dataType: double
+		displayFolder: Lloc de naixement
+		lineageTag: c965a289-41ee-5021-9f43-576d4807e3da
+		sourceLineageTag: lloc_lon
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: lloc_lon
+
+	column comarca_codi
+		dataType: string
+		isHidden
+		lineageTag: 6fb559bc-c040-5bb1-9346-cc397afe10fb
+		sourceLineageTag: comarca_codi
+		summarizeBy: none
+		sourceColumn: comarca_codi
+
+	column url_wikidata
+		dataType: string
+		displayFolder: Enllaços
+		lineageTag: 256d60f2-0a08-5c22-9107-98d1f1969f63
+		sourceLineageTag: url_wikidata
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: url_wikidata
+
+	column url_viquipedia
+		dataType: string
+		displayFolder: Enllaços
+		lineageTag: a27edaa1-8985-5c6d-bef5-6fc92711a416
+		sourceLineageTag: url_viquipedia
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: url_viquipedia
+
+	column es_conegut
+		dataType: boolean
+		isHidden
+		lineageTag: d130ad33-c862-50a0-918f-35aedbacf99d
+		sourceLineageTag: es_conegut
+		summarizeBy: none
+		sourceColumn: es_conegut
+
+	partition dim_compositor = entity
+		mode: directLake
+		source
+			entityName: dim_compositor
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_sardanes'
+

@@ -1,0 +1,45 @@
+table dim_any
+	lineageTag: 305799b8-8bf7-5eaf-929b-def84e1b1945
+	sourceLineageTag: [dbo].[dim_any]
+
+	/// Any d’estrena.
+	column any_estrena
+		dataType: int64
+		formatString: 0
+		lineageTag: 83ceb36d-32ab-5897-bfdd-25d4a0aae83c
+		sourceLineageTag: any_estrena
+		summarizeBy: none
+		sourceColumn: any_estrena
+
+	column decada
+		dataType: int64
+		formatString: 0
+		lineageTag: 4e7cbfcd-d46f-51b4-86b8-3c6ec0c28c89
+		sourceLineageTag: decada
+		summarizeBy: none
+		sourceColumn: decada
+
+	column periode
+		dataType: string
+		lineageTag: 5da6d5eb-1591-502f-a096-514dee9a7642
+		sourceLineageTag: periode
+		summarizeBy: none
+		sourceColumn: periode
+		sortByColumn: periode_ordre
+
+	column periode_ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 069c2098-bb12-5ac0-8b8c-d6c8e5aa01ac
+		sourceLineageTag: periode_ordre
+		summarizeBy: none
+		sourceColumn: periode_ordre
+
+	partition dim_any = entity
+		mode: directLake
+		source
+			entityName: dim_any
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_sardanes'
+

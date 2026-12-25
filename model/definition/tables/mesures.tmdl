@@ -1,0 +1,474 @@
+table mesures
+	lineageTag: 53ede31f-3be5-53e7-9c5d-db20443067a0
+	sourceLineageTag: [dbo].[mesures]
+
+	/// Sardanes diferents. El fet té una fila per sardana i compositor, i per això es compten sense repetir.
+	measure Sardanes = DISTINCTCOUNT(fact_sardana[sardana_id])
+		formatString: #,0
+		displayFolder: 01 Catàleg
+		lineageTag: 67fda5d5-eca0-55fb-97d7-715ebe9aa5af
+
+	/// Compositors identificats amb almenys una sardana.
+	measure Compositors = CALCULATE(DISTINCTCOUNT(fact_sardana[compositor_id]), fact_sardana[te_compositor] = TRUE())
+		formatString: #,0
+		displayFolder: 01 Catàleg
+		lineageTag: b04014bd-a4cb-55c7-ae09-d176f3a5f249
+
+	/// Mitjana de sardanes per compositor identificat.
+	measure 'Sardanes per compositor' = DIVIDE(CALCULATE([Sardanes], fact_sardana[te_compositor] = TRUE()), [Compositors])
+		formatString: #,0.0
+		displayFolder: 01 Catàleg
+		lineageTag: 91b4bfbc-0cf7-5a78-a15a-3b08159980b6
+
+	/// Comarques on ha nascut almenys un compositor.
+	measure 'Comarques amb compositors' = CALCULATE(DISTINCTCOUNT(fact_sardana[comarca_codi]), dim_comarca[ambit] = "Comarca")
+		formatString: #,0
+		displayFolder: 01 Catàleg
+		lineageTag: 3dbf096d-efa8-5b67-97f2-c86459523b70
+
+	/// Any de l’estrena més antiga.
+	measure 'Primer any' = MIN(fact_sardana[any_estrena])
+		formatString: 0
+		displayFolder: 01 Catàleg
+		lineageTag: 74f46f50-8ff7-52bd-9ab5-e6a1706ab187
+
+	/// Any de l’estrena més recent.
+	measure 'Darrer any' = MAX(fact_sardana[any_estrena])
+		formatString: 0
+		displayFolder: 01 Catàleg
+		lineageTag: 36526b29-9572-590e-a0f6-3af7042f70d1
+
+	/// Sardanes fetes per compositores.
+	measure 'Sardanes de dones' = CALCULATE([Sardanes], dim_compositor[sexe] = "Dona")
+		formatString: #,0
+		displayFolder: 01 Catàleg
+		lineageTag: 3a0db14a-fd3e-5491-861d-b88fda353d04
+
+	/// Compositores identificades.
+	measure Compositores = CALCULATE([Compositors], dim_compositor[sexe] = "Dona")
+		formatString: #,0
+		displayFolder: 01 Catàleg
+		lineageTag: bb10fe39-cce3-5966-945f-2405d6f1bf2c
+
+	/// Part dels compositors identificats que són dones.
+	measure '% de compositores' = DIVIDE([Compositores], [Compositors])
+		formatString: 0.0%
+		displayFolder: 01 Catàleg
+		lineageTag: 8e5a5d52-e2fa-5b77-9460-35984627c463
+
+	/// Sardanes de les quals se saben els curts i els llargs.
+	measure 'Sardanes amb tiratge' = CALCULATE([Sardanes], fact_sardana[te_tiratge] = TRUE())
+		formatString: #,0
+		displayFolder: 02 Tiratge
+		lineageTag: 5406cbd6-97d3-5b6c-bb0e-f0b31a1a711d
+
+	/// Mitjana dels compassos dels curts, comptant cada sardana una sola vegada.
+	measure 'Mitjana de curts' =
+			VAR t = SUMMARIZE(fact_sardana, fact_sardana[sardana_id], fact_sardana[curts])
+			RETURN AVERAGEX(t, fact_sardana[curts])
+		formatString: #,0.0
+		displayFolder: 02 Tiratge
+		lineageTag: cdea27b5-7364-5572-b816-dc5a6e2c0d22
+
+	/// Mitjana dels compassos dels llargs, comptant cada sardana una sola vegada.
+	measure 'Mitjana de llargs' =
+			VAR t = SUMMARIZE(fact_sardana, fact_sardana[sardana_id], fact_sardana[llargs])
+			RETURN AVERAGEX(t, fact_sardana[llargs])
+		formatString: #,0.0
+		displayFolder: 02 Tiratge
+		lineageTag: dfe6f836-1532-565a-85bb-d8b38b1ec481
+
+	/// La combinació de curts i llargs que es repeteix més.
+	measure 'Tiratge més habitual' =
+			VAR t =
+			    ADDCOLUMNS(
+			        SUMMARIZE(FILTER(fact_sardana, fact_sardana[te_tiratge] = TRUE()), fact_sardana[tiratge]),
+			        "@n", CALCULATE(DISTINCTCOUNT(fact_sardana[sardana_id]))
+			    )
+			RETURN CONCATENATEX(TOPN(1, t, [@n], DESC, fact_sardana[tiratge], ASC), fact_sardana[tiratge], ", ")
+		displayFolder: 02 Tiratge
+		lineageTag: b2f5bcfc-c6e9-5f16-b056-529db6db3d22
+
+	/// Sardanes amb un nombre senar de compassos tant als curts com als llargs.
+	measure 'Sardanes amb tiratge senar' =
+			CALCULATE(
+			    [Sardanes amb tiratge],
+			    KEEPFILTERS(FILTER(ALL(fact_sardana[curts], fact_sardana[llargs]), MOD(fact_sardana[curts], 2) = 1 && MOD(fact_sardana[llargs], 2) = 1))
+			)
+		formatString: #,0
+		displayFolder: 02 Tiratge
+		lineageTag: 065fed4b-f00f-54fa-bb92-dd3e0ed2e6b0
+
+	/// Part de les sardanes amb tiratge que tenen curts i llargs senars.
+	measure '% de tiratges senars' = DIVIDE([Sardanes amb tiratge senar], [Sardanes amb tiratge])
+		formatString: 0.0%
+		displayFolder: 02 Tiratge
+		lineageTag: 924593de-3702-523f-89e1-cb5147b83d2e
+
+	/// Compositors nascuts a la comarca per cada 100.000 habitants actuals.
+	measure 'Compositors per 100.000 habitants' =
+			VAR hab = SUM(dim_comarca[poblacio])
+			RETURN DIVIDE(CALCULATE([Compositors], dim_comarca[ambit] = "Comarca") * 100000, hab)
+		formatString: #,0.0
+		displayFolder: 03 Territori
+		lineageTag: b0f35aff-9344-5149-8ebc-cae52a282218
+
+	/// Valor que pinta el mapa segons l’indicador triat.
+	measure 'Indicador mapa' =
+			SWITCH(
+			    SELECTEDVALUE(param_indicador[indicador_ordre], 1),
+			    2, [Sardanes],
+			    3, [Compositors per 100.000 habitants],
+			    [Compositors]
+			)
+		formatString: #,0.#
+		displayFolder: 03 Territori
+		lineageTag: 0a0e7ab4-8480-5fb7-a9eb-c63972b572d4
+
+	/// Grup de l’1 al 5 que dona el color del mapa: cada grup té una cinquena part de les comarques amb dades.
+	measure 'Classe mapa' =
+			VAR v = [Indicador mapa]
+			VAR t = FILTER(ADDCOLUMNS(ALLSELECTED(dim_comarca[comarca]), "@v", [Indicador mapa]), [@v] > 0)
+			VAR n = COUNTROWS(t)
+			VAR menors = COUNTROWS(FILTER(t, [@v] < v))
+			RETURN IF(v > 0, MIN(INT(DIVIDE(menors, n) * 5) + 1, 5))
+		formatString: 0
+		displayFolder: 03 Territori
+		lineageTag: 18777b11-e8bc-502b-84dc-d343414f9947
+
+	/// Títol dinàmic del mapa.
+	measure 'Títol mapa' =
+			SWITCH(
+			    SELECTEDVALUE(param_indicador[indicador_ordre], 1),
+			    2, "Sardanes de compositors nascuts a cada comarca",
+			    3, "Compositors nascuts a cada comarca per 100.000 habitants",
+			    "Compositors nascuts a cada comarca"
+			)
+		displayFolder: 03 Territori
+		lineageTag: 25361378-ea8d-541f-97bc-aabdd77b7e93
+
+	/// Part de les sardanes que correspon a la comarca o al compositor.
+	measure '% de les sardanes' = DIVIDE([Sardanes], CALCULATE([Sardanes], REMOVEFILTERS(dim_comarca), REMOVEFILTERS(dim_compositor)))
+		formatString: 0.0%
+		displayFolder: 03 Territori
+		lineageTag: 0634ca04-7c21-5dd2-9956-8598808c6c7e
+
+	/// El compositor amb més sardanes dins del context, amb el nombre de sardanes.
+	measure 'Compositor amb més sardanes' =
+			VAR t = ADDCOLUMNS(FILTER(VALUES(dim_compositor[compositor]), [Sardanes] > 0), "@n", [Sardanes])
+			RETURN IF([Compositors] > 0, CONCATENATEX(TOPN(1, t, [@n], DESC, dim_compositor[compositor], ASC), dim_compositor[compositor] & " (" & FORMAT([@n], "#,0", "ca-ES") & ")", ", "))
+		displayFolder: 03 Territori
+		lineageTag: 1039019e-5e2f-5e3c-9623-f905bda54e3b
+
+	/// Sardanes amb any d’estrena conegut.
+	measure 'Sardanes estrenades' = CALCULATE([Sardanes], fact_sardana[te_any] = TRUE())
+		formatString: #,0
+		displayFolder: 04 Evolució
+		lineageTag: db5ca212-3634-5160-b158-20cf7c61e764
+
+	/// Mitjana de les estrenes de l’any i dels quatre anteriors.
+	measure 'Estrenes, mitjana de 5 anys' =
+			VAR darrer = MAX(dim_any[any_estrena])
+			RETURN
+			    IF(
+			        NOT ISBLANK(darrer),
+			        DIVIDE(
+			            CALCULATE([Sardanes estrenades], REMOVEFILTERS(dim_any), dim_any[any_estrena] > darrer - 5, dim_any[any_estrena] <= darrer),
+			            5
+			        )
+			    )
+		formatString: #,0
+		displayFolder: 04 Evolució
+		lineageTag: 94f5b481-839e-55a2-9c4f-1ecfb3bb1e4b
+
+	/// L’any amb més sardanes estrenades.
+	measure 'Any amb més estrenes' =
+			VAR t = ADDCOLUMNS(VALUES(dim_any[any_estrena]), "@n", [Sardanes estrenades])
+			RETURN MAXX(TOPN(1, t, [@n], DESC, dim_any[any_estrena], ASC), dim_any[any_estrena])
+		formatString: 0
+		displayFolder: 04 Evolució
+		lineageTag: 0e46a27a-c069-575e-b790-8b4b09d877dc
+
+	/// Sardanes estrenades l’any que en té més.
+	measure 'Estrenes del millor any' = MAXX(VALUES(dim_any[any_estrena]), [Sardanes estrenades])
+		formatString: #,0
+		displayFolder: 04 Evolució
+		lineageTag: 8a8145da-4477-5b53-9b4e-7c4249c6a935
+
+	/// Sardanes amb algun compositor identificat.
+	measure 'Sardanes amb compositor' = CALCULATE([Sardanes], fact_sardana[te_compositor] = TRUE())
+		formatString: #,0
+		displayFolder: 05 Què falta
+		lineageTag: a28d2e21-9e51-5cc2-bc8c-153602c4dc1e
+
+	/// Part de les sardanes amb compositor identificat.
+	measure '% amb compositor' = DIVIDE([Sardanes amb compositor], [Sardanes])
+		formatString: 0.0%
+		displayFolder: 05 Què falta
+		lineageTag: 41ec4b4c-d648-5b6b-8608-d4a3effb3ea8
+
+	/// Part de les sardanes amb curts i llargs.
+	measure '% amb tiratge' = DIVIDE([Sardanes amb tiratge], [Sardanes])
+		formatString: 0.0%
+		displayFolder: 05 Què falta
+		lineageTag: 9ad02d68-98b0-5f46-ad18-369a2f6198b3
+
+	/// Part de les sardanes amb any d’estrena.
+	measure '% amb any' = DIVIDE([Sardanes estrenades], [Sardanes])
+		formatString: 0.0%
+		displayFolder: 05 Què falta
+		lineageTag: 2b1c3954-7209-53ef-b52b-288da8dbd544
+
+	/// Sardanes d’un compositor del qual se sap on va néixer.
+	measure 'Sardanes amb lloc' = CALCULATE([Sardanes], fact_sardana[te_lloc] = TRUE())
+		formatString: #,0
+		displayFolder: 05 Què falta
+		lineageTag: bcbe4792-5b2b-514f-8446-bf807911a53c
+
+	/// Part de les sardanes amb el lloc de naixement del compositor.
+	measure '% amb lloc' = DIVIDE([Sardanes amb lloc], [Sardanes])
+		formatString: 0.0%
+		displayFolder: 05 Què falta
+		lineageTag: 0266f80c-0be5-53ef-bea2-855a8d7e3174
+
+	/// Sardanes amb compositor, tiratge, any i lloc de naixement del compositor.
+	measure 'Sardanes amb totes les dades' = CALCULATE([Sardanes], fact_sardana[te_tot] = TRUE())
+		formatString: #,0
+		displayFolder: 05 Què falta
+		lineageTag: d1813ff0-8b33-517f-a1c9-7ab23f13efa4
+
+	/// Part de les sardanes amb les quatre dades.
+	measure '% amb totes les dades' = DIVIDE([Sardanes amb totes les dades], [Sardanes])
+		formatString: 0.0%
+		displayFolder: 05 Què falta
+		lineageTag: c216d7b2-76c1-5ac1-b83f-213413e19753
+
+	/// Sardanes sense curts o sense llargs.
+	measure 'Sardanes sense tiratge' = [Sardanes] - [Sardanes amb tiratge]
+		formatString: #,0
+		displayFolder: 05 Què falta
+		lineageTag: 8e0cfde1-dd1e-5137-91cd-b2279c0621ad
+
+	/// Sardanes sense any d’estrena.
+	measure 'Sardanes sense any' = [Sardanes] - [Sardanes estrenades]
+		formatString: #,0
+		displayFolder: 05 Què falta
+		lineageTag: c65f7e8d-07d1-5db6-a859-93bff600c11d
+
+	/// Compositors identificats sense lloc de naixement a Wikidata.
+	measure 'Compositors sense lloc' = CALCULATE([Compositors], fact_sardana[te_lloc] = FALSE())
+		formatString: #,0
+		displayFolder: 05 Què falta
+		lineageTag: fff50f67-2547-5083-8ff0-d2b2b800cc40
+
+	/// Sardanes de compositors identificats dels quals no se sap on van néixer.
+	measure 'Sardanes sense lloc' = CALCULATE([Sardanes], fact_sardana[te_compositor] = TRUE(), fact_sardana[te_lloc] = FALSE())
+		formatString: #,0
+		displayFolder: 05 Què falta
+		lineageTag: 1ea58caa-d18e-5354-9e03-1ea1588ef0bb
+
+	/// Punts de cobertura del mapa que es guanyarien si es completés el lloc de naixement.
+	measure 'Guany de cobertura' = DIVIDE([Sardanes sense lloc], CALCULATE([Sardanes], REMOVEFILTERS()))
+		formatString: 0.0%
+		displayFolder: 05 Què falta
+		lineageTag: 7d4762eb-c9cb-5b83-a8e4-a56b7d751ce0
+
+	/// Cobertura del mapa si es completessin els compositors pendents fins a aquesta fila, de més a menys sardanes.
+	measure 'Cobertura acumulada' =
+			VAR base = CALCULATE([% amb lloc], REMOVEFILTERS())
+			VAR total = CALCULATE([Sardanes], REMOVEFILTERS())
+			VAR nFila = [Sardanes sense lloc]
+			VAR idFila = SELECTEDVALUE(dim_compositor[compositor_id])
+			VAR pendents = CALCULATETABLE(ADDCOLUMNS(VALUES(dim_compositor[compositor_id]), "@n", [Sardanes sense lloc]), ALLSELECTED(dim_compositor))
+			VAR guany = SUMX(FILTER(pendents, [@n] > nFila || ([@n] = nFila && dim_compositor[compositor_id] <= idFila)), [@n])
+			RETURN IF(NOT ISBLANK(idFila) && nFila > 0, base + DIVIDE(guany, total))
+		formatString: 0.0%
+		displayFolder: 05 Què falta
+		lineageTag: d95ad44e-fe9d-55e3-8dcd-a933c3688252
+
+	/// Cobertura del mapa si es completés el lloc de naixement dels 25 compositors pendents amb més sardanes.
+	measure 'Cobertura amb 25 compositors més' =
+			VAR total = CALCULATE([Sardanes], REMOVEFILTERS())
+			VAR pendents = CALCULATETABLE(ADDCOLUMNS(VALUES(dim_compositor[compositor_id]), "@n", [Sardanes sense lloc]), REMOVEFILTERS())
+			VAR primers = TOPN(25, pendents, [@n], DESC)
+			RETURN CALCULATE([% amb lloc], REMOVEFILTERS()) + DIVIDE(SUMX(primers, [@n]), total)
+		formatString: 0.0%
+		displayFolder: 05 Què falta
+		lineageTag: 3fa9c434-c456-5e36-9e71-d8bea10bc2d7
+
+	/// Títol de la llista de compositors del cercador, amb el nombre de resultats.
+	measure 'Títol dels compositors trobats' = "Compositors · " & FORMAT([Compositors] + 0, "#,0", "ca-ES")
+		displayFolder: 06 Cerca
+		lineageTag: 81767604-dbae-55da-b730-3d4f40ecd4df
+
+	/// Títol de la llista de sardanes del cercador, amb el nombre de resultats.
+	measure 'Títol de les sardanes trobades' = "Sardanes · " & FORMAT([Sardanes] + 0, "#,0", "ca-ES")
+		displayFolder: 06 Cerca
+		lineageTag: 30b123bd-469c-56c4-8873-b3b15cb24218
+
+	/// Nom del compositor de la fitxa.
+	measure 'Fitxa del compositor' = COALESCE(SELECTEDVALUE(dim_compositor[compositor]), "Tria un compositor al cercador")
+		displayFolder: 07 Fitxa del compositor
+		lineageTag: 87077696-713a-517c-a0bc-a554762178e3
+
+	/// Lloc i comarca de naixement i anys de vida del compositor de la fitxa.
+	measure 'Origen del compositor' =
+			VAR lloc = SELECTEDVALUE(dim_compositor[lloc_naixement])
+			VAR codi = SELECTEDVALUE(dim_compositor[comarca_codi])
+			VAR comarca = LOOKUPVALUE(dim_comarca[comarca], dim_comarca[comarca_codi], codi)
+			VAR pais = SELECTEDVALUE(dim_compositor[pais_naixement])
+			VAR anys = SELECTEDVALUE(dim_compositor[anys_vida])
+			VAR onNeix =
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(lloc), "Lloc de naixement desconegut",
+			        codi = "98", lloc & IF(NOT ISBLANK(pais) && pais <> lloc, " (" & pais & ")"),
+			        ISBLANK(comarca) || comarca = lloc, lloc,
+			        lloc & " (" & comarca & ")"
+			    )
+			RETURN IF(HASONEVALUE(dim_compositor[compositor_id]), onNeix & IF(NOT ISBLANK(anys), " · " & anys), "Ves a Cerca, clica un compositor i prem «Obre la fitxa»")
+		displayFolder: 07 Fitxa del compositor
+		lineageTag: 15890c11-2afc-56e8-8c50-c53e03862a74
+
+	/// Lloc que ocupa el compositor si s’ordenen tots per nombre de sardanes. No canvia encara que es cliqui una sardana.
+	measure 'Posició per sardanes' =
+			VAR n = CALCULATE([Sardanes], REMOVEFILTERS(), VALUES(dim_compositor[compositor_id]))
+			VAR tots = CALCULATETABLE(ADDCOLUMNS(VALUES(dim_compositor[compositor_id]), "@n", [Sardanes]), REMOVEFILTERS(), dim_compositor[es_conegut] = TRUE())
+			RETURN IF(HASONEVALUE(dim_compositor[compositor_id]) && n > 0, COUNTROWS(FILTER(tots, [@n] > n)) + 1)
+		formatString: #,0
+		displayFolder: 07 Fitxa del compositor
+		lineageTag: ae55a9ed-0781-586c-97fe-2dcc2d870528
+
+	/// Any de la primera i de la darrera estrena.
+	measure 'Anys en actiu' =
+			VAR primer = [Primer any]
+			VAR darrer = [Darrer any]
+			RETURN IF(NOT ISBLANK(primer), IF(primer = darrer, FORMAT(primer, "0"), primer & "–" & darrer))
+		displayFolder: 07 Fitxa del compositor
+		lineageTag: 77d05ae3-af1d-59ce-ac17-75375c2cd1c5
+
+	/// Val 1 a la comarca on va néixer el compositor: pinta el mapa de la fitxa.
+	measure 'Comarca de la fitxa' = IF([Sardanes] > 0, 1)
+		formatString: 0
+		displayFolder: 07 Fitxa del compositor
+		lineageTag: c58682db-480f-5fb4-a1fe-5e660cb92eaa
+
+	/// Títol de la sardana de la fitxa.
+	measure 'Fitxa de la sardana' = COALESCE(SELECTEDVALUE(fact_sardana[titol]), "Tria una sardana al cercador")
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: 097fe052-0c1b-5e28-8187-1970e483f57c
+
+	/// Compositors i any d’estrena de la sardana de la fitxa.
+	measure 'Autoria i estrena' =
+			VAR autors =
+			    CONCATENATEX(
+			        FILTER(SUMMARIZE(fact_sardana, dim_compositor[compositor], dim_compositor[es_conegut]), dim_compositor[es_conegut] = TRUE()),
+			        dim_compositor[compositor], " i ", dim_compositor[compositor], ASC
+			    )
+			VAR anyE = MIN(fact_sardana[any_estrena])
+			RETURN
+			    IF(
+			        HASONEVALUE(fact_sardana[sardana_id]),
+			        COALESCE(autors, "Compositor desconegut") & IF(NOT ISBLANK(anyE), " · estrenada el " & anyE, " · any d’estrena desconegut"),
+			        "Ves a Cerca, clica una sardana i prem «Obre la fitxa»"
+			    )
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: c8508a31-6444-53c9-ac84-03b4a1176072
+
+	/// Compassos dels curts de la sardana de la fitxa.
+	measure 'Curts de la sardana' = IF(HASONEVALUE(fact_sardana[sardana_id]), MIN(fact_sardana[curts]))
+		formatString: 0
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: 1a1d125b-0953-52b3-92e3-ac796059277f
+
+	/// Compassos dels llargs de la sardana de la fitxa.
+	measure 'Llargs de la sardana' = IF(HASONEVALUE(fact_sardana[sardana_id]), MIN(fact_sardana[llargs]))
+		formatString: 0
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: 94ad307d-1542-58b3-a23c-2fc638af1ef2
+
+	/// Any d’estrena de la sardana de la fitxa.
+	measure 'Any de la sardana' = IF(HASONEVALUE(fact_sardana[sardana_id]), MIN(fact_sardana[any_estrena]))
+		formatString: 0
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: 33f9d685-c7d8-59d2-877e-e90e35ba0998
+
+	/// Compassos que es toquen en una sardana de deu tirades: quatre tirades de curts i sis de llargs.
+	measure 'Compassos en deu tirades' =
+			VAR c = [Curts de la sardana]
+			VAR l = [Llargs de la sardana]
+			RETURN IF(NOT ISBLANK(c) && NOT ISBLANK(l), 4 * c + 6 * l)
+		formatString: #,0
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: dc026b4d-0048-5f19-aef2-af0544263fc7
+
+	/// Sardanes de tot el catàleg amb els mateixos curts i llargs que la de la fitxa.
+	measure 'Sardanes amb el mateix tiratge' =
+			VAR t = SELECTEDVALUE(fact_sardana[tiratge])
+			RETURN IF(HASONEVALUE(fact_sardana[sardana_id]) && NOT ISBLANK(t), CALCULATE([Sardanes], REMOVEFILTERS(fact_sardana), fact_sardana[tiratge] = t))
+		formatString: #,0
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: cb199aba-5910-57e5-819f-f2a9dfb441d2
+
+	/// Sardanes estrenades el mateix any que la de la fitxa.
+	measure 'Estrenes del mateix any' =
+			VAR a = [Any de la sardana]
+			RETURN IF(NOT ISBLANK(a), CALCULATE([Sardanes estrenades], REMOVEFILTERS(fact_sardana), dim_any[any_estrena] = a))
+		formatString: #,0
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: d0951aec-985b-5c3c-a7cd-25f21db456b6
+
+	/// Sardanes de tot el catàleg fetes pel compositor o compositors de la selecció.
+	measure 'Sardanes del mateix compositor' =
+			VAR ids = CALCULATETABLE(VALUES(fact_sardana[compositor_id]), fact_sardana[te_compositor] = TRUE())
+			RETURN IF(NOT ISEMPTY(ids), CALCULATE([Sardanes], REMOVEFILTERS(fact_sardana), TREATAS(ids, dim_compositor[compositor_id])))
+		formatString: #,0
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: a342edc8-ddc3-59a5-96cd-4f4bb47c39a7
+
+	/// Sardanes estrenades l’any de la sardana de la fitxa: és la columna destacada del gràfic de context.
+	measure 'Estrenes (any de la fitxa)' = IF(NOT ISBLANK([Any de la sardana]), CALCULATE([Sardanes estrenades], REMOVEFILTERS(fact_sardana), VALUES(dim_any[any_estrena])))
+		formatString: #,0
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: 525cbc83-c197-56e9-8067-e7eff05c3e03
+
+	/// Sardanes estrenades cada any, tret de l’any de la sardana de la fitxa.
+	measure 'Estrenes (altres anys)' = IF(ISBLANK([Any de la sardana]), CALCULATE([Sardanes estrenades], REMOVEFILTERS(fact_sardana), VALUES(dim_any[any_estrena])))
+		formatString: #,0
+		displayFolder: 08 Fitxa de la sardana
+		lineageTag: a082e8d4-d7b8-51ff-a50b-942a27c0c31c
+
+	/// Sardanes sense cap compositor identificat.
+	measure 'Sardanes sense compositor' = CALCULATE([Sardanes], fact_sardana[te_compositor] = FALSE())
+		formatString: #,0
+		displayFolder: 09 Qualitat de dades
+		lineageTag: befb0883-a42d-5a2a-aa30-0e5e4011619b
+
+	/// Sardanes fetes per més d’un compositor.
+	measure 'Sardanes de dos compositors' = CALCULATE([Sardanes], fact_sardana[n_compositors] > 1)
+		formatString: #,0
+		displayFolder: 09 Qualitat de dades
+		lineageTag: d1bcdaeb-a06f-5205-bf24-b134b553a867
+
+	/// Files de la taula de fets (sardana i compositor).
+	measure 'Files del fet' = COUNTROWS(fact_sardana)
+		formatString: #,0
+		displayFolder: 09 Qualitat de dades
+		lineageTag: f3793063-3bd4-5030-a2f3-214ab721de5f
+
+	column id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 359d0ba3-6b92-5247-9480-f442e081f33a
+		sourceLineageTag: id
+		summarizeBy: none
+		sourceColumn: id
+
+	partition mesures = entity
+		mode: directLake
+		source
+			entityName: mesures
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_sardanes'
+
