@@ -1,0 +1,156 @@
+{
+  "properties": {
+    "description": "Baixa de Wikidata les sardanes, les autories, els compositors i les comarques (taules bronze de lh_sardanes) i en fa el model en estrella amb SQL de Spark.",
+    "parameters": {
+      "prefixos": {
+        "type": "string",
+        "defaultValue": "PREFIX wd: <http://www.wikidata.org/entity/>\nPREFIX wdt: <http://www.wikidata.org/prop/direct/>\nPREFIX p: <http://www.wikidata.org/prop/>\nPREFIX ps: <http://www.wikidata.org/prop/statement/>\nPREFIX pq: <http://www.wikidata.org/prop/qualifier/>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX schema: <http://schema.org/>\n"
+      },
+      "consultes": {
+        "type": "array",
+        "defaultValue": [
+          {
+            "taula": "bronze_sardanes",
+            "sparql": "SELECT ?sardana ?titol_ca ?titol_mul ?curts ?llargs ?estrena ?id_boig ?id_mpc WHERE {\n  ?sardana wdt:P7937 wd:Q1413570 .\n  OPTIONAL { ?sardana rdfs:label ?titol_ca . FILTER(LANG(?titol_ca) = \"ca\") }\n  OPTIONAL { ?sardana rdfs:label ?titol_mul . FILTER(LANG(?titol_mul) = \"mul\") }\n  OPTIONAL { ?sardana p:P11200 ?a . ?a ps:P11200 ?curts ; pq:P2210 wd:Q114870320 }\n  OPTIONAL { ?sardana p:P11200 ?b . ?b ps:P11200 ?llargs ; pq:P2210 wd:Q114870393 }\n  OPTIONAL { ?sardana wdt:P1191 ?estrena }\n  OPTIONAL { ?sardana wdt:P11204 ?id_boig }\n  OPTIONAL { ?sardana wdt:P11202 ?id_mpc }\n}\n"
+          },
+          {
+            "taula": "bronze_autories",
+            "sparql": "SELECT ?sardana ?compositor WHERE {\n  ?sardana wdt:P7937 wd:Q1413570 ; wdt:P86 ?compositor .\n}\n"
+          },
+          {
+            "taula": "bronze_compositors",
+            "sparql": "SELECT ?compositor ?nom_ca ?nom_mul ?naixement ?mort ?sexe ?lloc_id ?lloc ?codi_comarca ?catalunya_nord ?pais ?coord ?viquipedia WHERE {\n  { SELECT DISTINCT ?compositor WHERE { ?s wdt:P7937 wd:Q1413570 ; wdt:P86 ?compositor . FILTER(STRSTARTS(STR(?compositor), \"http://www.wikidata.org/entity/Q\")) } }\n  OPTIONAL { ?compositor rdfs:label ?nom_ca . FILTER(LANG(?nom_ca) = \"ca\") }\n  OPTIONAL { ?compositor rdfs:label ?nom_mul . FILTER(LANG(?nom_mul) = \"mul\") }\n  OPTIONAL { ?compositor wdt:P569 ?naixement }\n  OPTIONAL { ?compositor wdt:P570 ?mort }\n  OPTIONAL { ?compositor wdt:P21 ?g . ?g rdfs:label ?sexe . FILTER(LANG(?sexe) = \"ca\") }\n  OPTIONAL { ?compositor wdt:P19 ?lloc_id .\n             OPTIONAL { ?lloc_id rdfs:label ?lloc . FILTER(LANG(?lloc) = \"ca\") }\n             OPTIONAL { ?lloc_id wdt:P131* ?com . ?com wdt:P4335 ?codi_comarca . FILTER(STRLEN(?codi_comarca) = 2) }\n             OPTIONAL { ?lloc_id wdt:P131* wd:Q12709 . BIND(\"si\" AS ?catalunya_nord) }\n             OPTIONAL { ?lloc_id wdt:P17 ?p . ?p rdfs:label ?pais . FILTER(LANG(?pais) = \"ca\") }\n             OPTIONAL { ?lloc_id wdt:P625 ?coord } }\n  OPTIONAL { ?viquipedia schema:about ?compositor ; schema:isPartOf <https://ca.wikipedia.org/> }\n}\n"
+          },
+          {
+            "taula": "bronze_comarques",
+            "sparql": "SELECT ?comarca ?codi ?nom ?poblacio ?superficie ?capital WHERE {\n  ?comarca wdt:P4335 ?codi . FILTER(STRLEN(?codi) = 2)\n  OPTIONAL { ?comarca rdfs:label ?nom . FILTER(LANG(?nom) = \"ca\") }\n  OPTIONAL { ?comarca wdt:P1082 ?poblacio }\n  OPTIONAL { ?comarca wdt:P2046 ?superficie }\n  OPTIONAL { ?comarca wdt:P36 ?cap . ?cap rdfs:label ?capital . FILTER(LANG(?capital) = \"ca\") }\n}\n"
+          }
+        ]
+      }
+    },
+    "activities": [
+      {
+        "name": "Per cada consulta",
+        "type": "ForEach",
+        "dependsOn": [],
+        "description": "Recorre la llista de consultes SPARQL, una darrere l'altra, i desa cada resultat en una taula bronze.",
+        "typeProperties": {
+          "items": {
+            "value": "@pipeline().parameters.consultes",
+            "type": "Expression"
+          },
+          "isSequential": true,
+          "activities": [
+            {
+              "name": "Copia de Wikidata a bronze",
+              "type": "Copy",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.00:10:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 60,
+                "secureOutput": false,
+                "secureInput": false
+              },
+              "typeProperties": {
+                "source": {
+                  "type": "DelimitedTextSource",
+                  "storeSettings": {
+                    "type": "HttpReadSettings",
+                    "requestMethod": "GET",
+                    "additionalHeaders": "Accept: text/csv"
+                  },
+                  "formatSettings": {
+                    "type": "DelimitedTextReadSettings"
+                  },
+                  "datasetSettings": {
+                    "annotations": [],
+                    "type": "DelimitedText",
+                    "typeProperties": {
+                      "location": {
+                        "type": "HttpServerLocation",
+                        "relativeUrl": {
+                          "value": "@concat('/sparql?query=', encodeUriComponent(concat(pipeline().parameters.prefixos, item().sparql)))",
+                          "type": "Expression"
+                        }
+                      },
+                      "columnDelimiter": ",",
+                      "quoteChar": "\"",
+                      "escapeChar": "\"",
+                      "firstRowAsHeader": true
+                    },
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "<connection-id>"
+                    }
+                  }
+                },
+                "sink": {
+                  "type": "LakehouseTableSink",
+                  "tableActionOption": "Overwrite",
+                  "datasetSettings": {
+                    "annotations": [],
+                    "linkedService": {
+                      "name": "lh_sardanes",
+                      "properties": {
+                        "annotations": [],
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "workspaceId": "<workspace-id>",
+                          "artifactId": "<lakehouse-id>",
+                          "rootFolder": "Tables"
+                        }
+                      }
+                    },
+                    "type": "LakehouseTable",
+                    "schema": [],
+                    "typeProperties": {
+                      "schema": "dbo",
+                      "table": {
+                        "value": "@item().taula",
+                        "type": "Expression"
+                      }
+                    }
+                  }
+                },
+                "enableStaging": false,
+                "translator": {
+                  "type": "TabularTranslator",
+                  "typeConversion": true,
+                  "typeConversionSettings": {
+                    "allowDataTruncation": true,
+                    "treatBooleanAsNumber": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "Transforma amb SQL de Spark",
+        "type": "TridentNotebook",
+        "description": "Neteja les taules bronze i crea el model en estrella.",
+        "dependsOn": [
+          {
+            "activity": "Per cada consulta",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "typeProperties": {
+          "notebookId": "<notebook-id>",
+          "workspaceId": "<workspace-id>"
+        }
+      }
+    ]
+  }
+}
