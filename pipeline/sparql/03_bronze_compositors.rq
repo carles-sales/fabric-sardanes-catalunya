@@ -1,0 +1,15 @@
+SELECT ?compositor ?nom_ca ?nom_mul ?naixement ?mort ?sexe ?lloc_id ?lloc ?codi_comarca ?catalunya_nord ?pais ?coord ?viquipedia WHERE {
+  { SELECT DISTINCT ?compositor WHERE { ?s wdt:P7937 wd:Q1413570 ; wdt:P86 ?compositor . FILTER(STRSTARTS(STR(?compositor), "http://www.wikidata.org/entity/Q")) } }
+  OPTIONAL { ?compositor rdfs:label ?nom_ca . FILTER(LANG(?nom_ca) = "ca") }
+  OPTIONAL { ?compositor rdfs:label ?nom_mul . FILTER(LANG(?nom_mul) = "mul") }
+  OPTIONAL { ?compositor wdt:P569 ?naixement }
+  OPTIONAL { ?compositor wdt:P570 ?mort }
+  OPTIONAL { ?compositor wdt:P21 ?g . ?g rdfs:label ?sexe . FILTER(LANG(?sexe) = "ca") }
+  OPTIONAL { ?compositor wdt:P19 ?lloc_id .
+             OPTIONAL { ?lloc_id rdfs:label ?lloc . FILTER(LANG(?lloc) = "ca") }
+             OPTIONAL { ?lloc_id wdt:P131* ?com . ?com wdt:P4335 ?codi_comarca . FILTER(STRLEN(?codi_comarca) = 2) }
+             OPTIONAL { ?lloc_id wdt:P131* wd:Q12709 . BIND("si" AS ?catalunya_nord) }
+             OPTIONAL { ?lloc_id wdt:P17 ?p . ?p rdfs:label ?pais . FILTER(LANG(?pais) = "ca") }
+             OPTIONAL { ?lloc_id wdt:P625 ?coord } }
+  OPTIONAL { ?viquipedia schema:about ?compositor ; schema:isPartOf <https://ca.wikipedia.org/> }
+}

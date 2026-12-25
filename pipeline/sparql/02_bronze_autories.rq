@@ -1,0 +1,3 @@
+SELECT ?sardana ?compositor WHERE {
+  ?sardana wdt:P7937 wd:Q1413570 ; wdt:P86 ?compositor .
+}

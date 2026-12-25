@@ -1,0 +1,7 @@
+SELECT ?comarca ?codi ?nom ?poblacio ?superficie ?capital WHERE {
+  ?comarca wdt:P4335 ?codi . FILTER(STRLEN(?codi) = 2)
+  OPTIONAL { ?comarca rdfs:label ?nom . FILTER(LANG(?nom) = "ca") }
+  OPTIONAL { ?comarca wdt:P1082 ?poblacio }
+  OPTIONAL { ?comarca wdt:P2046 ?superficie }
+  OPTIONAL { ?comarca wdt:P36 ?cap . ?cap rdfs:label ?capital . FILTER(LANG(?capital) = "ca") }
+}

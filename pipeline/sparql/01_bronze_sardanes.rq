@@ -1,0 +1,10 @@
+SELECT ?sardana ?titol_ca ?titol_mul ?curts ?llargs ?estrena ?id_boig ?id_mpc WHERE {
+  ?sardana wdt:P7937 wd:Q1413570 .
+  OPTIONAL { ?sardana rdfs:label ?titol_ca . FILTER(LANG(?titol_ca) = "ca") }
+  OPTIONAL { ?sardana rdfs:label ?titol_mul . FILTER(LANG(?titol_mul) = "mul") }
+  OPTIONAL { ?sardana p:P11200 ?a . ?a ps:P11200 ?curts ; pq:P2210 wd:Q114870320 }
+  OPTIONAL { ?sardana p:P11200 ?b . ?b ps:P11200 ?llargs ; pq:P2210 wd:Q114870393 }
+  OPTIONAL { ?sardana wdt:P1191 ?estrena }
+  OPTIONAL { ?sardana wdt:P11204 ?id_boig }
+  OPTIONAL { ?sardana wdt:P11202 ?id_mpc }
+}
