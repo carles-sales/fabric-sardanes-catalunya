@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: es-ES
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DirectLake - lh_sardanes"]
+
+annotation PBI_ProTooling = ["RemoteModeling", "DirectLakeOnOneLakeCreatedInDesktop"]
+
+ref table fact_sardana
+ref table dim_compositor
+ref table dim_comarca
+ref table dim_any
+ref table param_indicador
+ref table mesures
+

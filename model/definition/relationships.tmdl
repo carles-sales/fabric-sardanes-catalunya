@@ -1,0 +1,12 @@
+relationship rel_fet_compositor
+	fromColumn: fact_sardana.compositor_id
+	toColumn: dim_compositor.compositor_id
+
+relationship rel_fet_comarca
+	fromColumn: fact_sardana.comarca_codi
+	toColumn: dim_comarca.comarca_codi
+
+relationship rel_fet_any
+	fromColumn: fact_sardana.any_estrena
+	toColumn: dim_any.any_estrena
+

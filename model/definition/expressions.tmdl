@@ -1,0 +1,9 @@
+expression 'DirectLake - lh_sardanes' =
+		let
+		    Origen = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/<workspace-id>/<lakehouse-id>", [HierarchicalNavigation=true])
+		in
+		    Origen
+	lineageTag: d8b8b2a3-c19d-589f-b918-3b550ac0885e
+
+	annotation PBI_IncludeFutureArtifacts = False
+
