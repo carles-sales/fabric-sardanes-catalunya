@@ -200,7 +200,7 @@ Indicador mapa =
         [Compositors]
     )
 
--- Grup de l’1 al 5 que dona el color del mapa: cada grup té una cinquena part de les comarques amb dades.
+-- Classe de l’1 al 5 que dona el color del mapa, segons quina part de les comarques amb dades té un valor més petit. Les comarques empatades comparteixen classe.
 -- Format: 0
 Classe mapa =
     VAR v = [Indicador mapa]
