@@ -67,7 +67,7 @@ El codi per reproduir-ho és al repositori: el pipeline i les consultes, a [pipe
 - Si un compositor té dos llocs de naixement, s’agafa el més concret. Un lloc «desconegut» a Wikidata es tracta com a desconegut, no com a «fora de Catalunya».
 - Pipeline amb les consultes com a paràmetre: per afegir-ne una només cal afegir-la a la llista.
 - Mapa de formes i no Azure Maps: el servei de l’ICGC posa totes les parts d’una comarca dins d’un sol polígon. El fitxer s’ha netejat i s’ha desat dins de l’informe, que així no depèn de cap adreça externa.
-- Color del mapa per quintils, cinc grups amb el mateix nombre de comarques. Amb una escala lineal, el Barcelonès (180 compositors) deixava la resta del mateix color.
+- Color del mapa per quintils: cinc classes segons quantes comarques tenen un valor més petit; les empatades comparteixen classe. Amb una escala lineal, el Barcelonès (180 compositors) deixava la resta del mateix color.
 - El cercador busca al títol, al compositor, a l’any i al tiratge, però no al poble ni a la comarca: «Empordà» hauria tornat les 5.874 sardanes dels compositors nascuts a l’Empordà en lloc de les 150 que ho porten al títol.
 - El text de cerca hi és dues vegades, amb accents i sense, perquè el model distingeix els accents.
 - A la pàgina Cerca i a les fitxes, clicar una fila no filtra els altres visuals: només serveix per obrir la fitxa.
