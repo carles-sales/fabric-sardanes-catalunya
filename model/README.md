@@ -32,4 +32,4 @@ Tres relacions, totes d’un a molts des de la dimensió cap al fet: `fact_sarda
 | 10 Concentració | 9 | Com es reparteix la producció entre els compositors |
 | 11 Preguntes | 6 | Les sis respostes de la pàgina Preguntes, escrites amb les xifres del model |
 
-El model no té columnes ni taules calculades, que Direct Lake no admet: tot el que no és una mesura es calcula a la capa gold amb SQL de Spark.
+El model no té columnes ni taules calculades: tot el que no és una mesura es calcula a la capa gold amb SQL de Spark i arriba al model ja fet.
