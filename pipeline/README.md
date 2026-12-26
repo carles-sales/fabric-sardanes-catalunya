@@ -19,7 +19,7 @@ Per afegir una consulta nova només cal afegir-la a la llista del paràmetre `co
 | [03_bronze_compositors.rq](sparql/03_bronze_compositors.rq) | `bronze_compositors` | Els compositors: nom, naixement, mort, sexe, lloc de naixement, comarca i article de la Viquipèdia | 2.520 |
 | [04_bronze_comarques.rq](sparql/04_bronze_comarques.rq) | `bronze_comarques` | Les comarques de Catalunya: codi, nom, població, superfície i capital | 44 |
 
-[00_prefixos.rq](sparql/00_prefixos.rq) són els prefixos comuns, que el pipeline posa davant de cada consulta. Una sardana, a Wikidata, és un element amb «gènere» (P7937) igual a «sardana» (Q1413570). El tiratge és la propietat P11200, amb un qualificador que diu si són els curts o els llargs.
+[00_prefixos.rq](sparql/00_prefixos.rq) són els prefixos comuns, que el pipeline posa davant de cada consulta. Una sardana, a Wikidata, és un element amb «forma de l’obra creativa» (P7937) igual a «sardana» (Q1413570). El tiratge és la propietat P11200, amb un qualificador que diu si són els curts o els llargs.
 
 ## Abans d’executar-lo
 
