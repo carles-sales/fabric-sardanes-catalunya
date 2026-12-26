@@ -1,4 +1,4 @@
--- Sardanes · les 61 mesures DAX del model semàntic
+-- Sardanes · les 99 mesures DAX del model semàntic
 -- Totes viuen a la taula «mesures», agrupades per carpetes. Font: model/definition/tables/mesures.tmdl
 
 -- ======================================================================
@@ -93,6 +93,93 @@ Sardanes amb tiratge senar =
 % de tiratges senars =
     DIVIDE([Sardanes amb tiratge senar], [Sardanes amb tiratge])
 
+-- El valor del mig dels curts: la meitat de les sardanes en tenen menys i l’altra meitat, més. Cada sardana compta una sola vegada.
+-- Format: 0.#
+Mediana de curts =
+    VAR t = CALCULATETABLE(SUMMARIZE(fact_sardana, fact_sardana[sardana_id], fact_sardana[curts]), fact_sardana[te_tiratge] = TRUE())
+    RETURN MEDIANX(t, fact_sardana[curts])
+
+-- El valor del mig dels llargs. Cada sardana compta una sola vegada.
+-- Format: 0.#
+Mediana de llargs =
+    VAR t = CALCULATETABLE(SUMMARIZE(fact_sardana, fact_sardana[sardana_id], fact_sardana[llargs]), fact_sardana[te_tiratge] = TRUE())
+    RETURN MEDIANX(t, fact_sardana[llargs])
+
+-- Entre quins valors hi ha la meitat central de les sardanes (del percentil 25 al 75) pel que fa als curts.
+Curts de la meitat central =
+    VAR t = CALCULATETABLE(SUMMARIZE(fact_sardana, fact_sardana[sardana_id], fact_sardana[curts]), fact_sardana[te_tiratge] = TRUE())
+    VAR p25 = PERCENTILEX.INC(t, fact_sardana[curts], 0.25)
+    VAR p75 = PERCENTILEX.INC(t, fact_sardana[curts], 0.75)
+    RETURN IF(NOT ISEMPTY(t), "de " & IF(p25 = INT(p25), FORMAT(p25, "0"), FORMAT(p25, "0.0", "ca-ES")) & " a " & IF(p75 = INT(p75), FORMAT(p75, "0"), FORMAT(p75, "0.0", "ca-ES")))
+
+-- Entre quins valors hi ha la meitat central de les sardanes (del percentil 25 al 75) pel que fa als llargs.
+Llargs de la meitat central =
+    VAR t = CALCULATETABLE(SUMMARIZE(fact_sardana, fact_sardana[sardana_id], fact_sardana[llargs]), fact_sardana[te_tiratge] = TRUE())
+    VAR p25 = PERCENTILEX.INC(t, fact_sardana[llargs], 0.25)
+    VAR p75 = PERCENTILEX.INC(t, fact_sardana[llargs], 0.75)
+    RETURN IF(NOT ISEMPTY(t), "de " & IF(p25 = INT(p25), FORMAT(p25, "0"), FORMAT(p25, "0.0", "ca-ES")) & " a " & IF(p75 = INT(p75), FORMAT(p75, "0"), FORMAT(p75, "0.0", "ca-ES")))
+
+-- Combinacions diferents de curts i llargs.
+-- Format: #,0
+Tiratges diferents =
+    CALCULATE(DISTINCTCOUNT(fact_sardana[tiratge]), fact_sardana[te_tiratge] = TRUE())
+
+-- Part de les sardanes amb tiratge que tenen el tiratge més repetit.
+-- Format: 0.0%
+% del tiratge més habitual =
+    VAR t =
+        ADDCOLUMNS(
+            SUMMARIZE(FILTER(fact_sardana, fact_sardana[te_tiratge] = TRUE()), fact_sardana[tiratge]),
+            "@n", CALCULATE(DISTINCTCOUNT(fact_sardana[sardana_id]))
+        )
+    RETURN DIVIDE(MAXX(t, [@n]), [Sardanes amb tiratge])
+
+-- Part de les sardanes amb tiratge que cobreixen els deu tiratges més repetits.
+-- Format: 0.0%
+% dels 10 tiratges més habituals =
+    VAR t =
+        ADDCOLUMNS(
+            SUMMARIZE(FILTER(fact_sardana, fact_sardana[te_tiratge] = TRUE()), fact_sardana[tiratge]),
+            "@n", CALCULATE(DISTINCTCOUNT(fact_sardana[sardana_id]))
+        )
+    RETURN DIVIDE(SUMX(TOPN(10, t, [@n], DESC, fact_sardana[tiratge], ASC), [@n]), [Sardanes amb tiratge])
+
+-- Curts del tiratge: és l’eix horitzontal del núvol de tiratges.
+-- Format: 0
+Curts del tiratge =
+    MIN(fact_sardana[curts])
+
+-- Llargs del tiratge: és l’eix vertical del núvol de tiratges.
+-- Format: 0
+Llargs del tiratge =
+    MIN(fact_sardana[llargs])
+
+-- Part de les sardanes amb tiratge que tenen 33 compassos de curts, el valor més repetit.
+-- Format: 0.0%
+% amb 33 curts =
+    DIVIDE(CALCULATE([Sardanes amb tiratge], fact_sardana[curts] = 33), [Sardanes amb tiratge])
+
+-- Part de les sardanes amb tiratge que tenen menys de 70 compassos de llargs.
+-- Format: 0.0%
+% amb menys de 70 llargs =
+    DIVIDE(CALCULATE([Sardanes amb tiratge], fact_sardana[llargs_tram_ordre] = 1), [Sardanes amb tiratge])
+
+-- Mitjana dels compassos que es toquen en deu tirades (quatre de curts i sis de llargs), sardana a sardana.
+-- Format: #,0
+Compassos en deu tirades, mitjana =
+    VAR t = CALCULATETABLE(SUMMARIZE(fact_sardana, fact_sardana[sardana_id], fact_sardana[curts], fact_sardana[llargs]), fact_sardana[te_tiratge] = TRUE())
+    RETURN AVERAGEX(t, 4 * fact_sardana[curts] + 6 * fact_sardana[llargs])
+
+-- Títol del gràfic dels curts, amb la mediana.
+Títol dels curts =
+    VAR mediana = [Mediana de curts]
+    RETURN "Curts · sardanes segons els compassos (de 15 a 55)" & IF(NOT ISBLANK(mediana), " · mediana: " & IF(mediana = INT(mediana), FORMAT(mediana, "0"), FORMAT(mediana, "0.0", "ca-ES")))
+
+-- Títol del gràfic dels llargs, amb la mediana.
+Títol dels llargs =
+    VAR mediana = [Mediana de llargs]
+    RETURN "Llargs · sardanes segons els compassos (de 50 a 110)" & IF(NOT ISBLANK(mediana), " · mediana: " & IF(mediana = INT(mediana), FORMAT(mediana, "0"), FORMAT(mediana, "0.0", "ca-ES")))
+
 -- ======================================================================
 -- 03 Territori
 -- ======================================================================
@@ -173,6 +260,58 @@ Any amb més estrenes =
 -- Format: #,0
 Estrenes del millor any =
     MAXX(VALUES(dim_any[any_estrena]), [Sardanes estrenades])
+
+-- Mitjana de sardanes estrenades per any dins del període.
+-- Format: #,0.0
+Estrenes per any =
+    DIVIDE([Sardanes estrenades], DISTINCTCOUNT(dim_any[any_estrena]))
+
+-- Mitjana de curts de les sardanes estrenades del 1900 al 1935 i de les del segle XXI.
+Canvi dels curts =
+    VAR abans = CALCULATE([Mitjana de curts], dim_any[periode_ordre] = 2)
+    VAR ara = CALCULATE([Mitjana de curts], dim_any[periode_ordre] = 6)
+    RETURN IF(NOT ISBLANK(abans) && NOT ISBLANK(ara), FORMAT(abans, "0.0", "ca-ES") & " → " & FORMAT(ara, "0.0", "ca-ES"))
+
+-- Mitjana de llargs de les sardanes estrenades del 1900 al 1935 i de les del segle XXI.
+Canvi dels llargs =
+    VAR abans = CALCULATE([Mitjana de llargs], dim_any[periode_ordre] = 2)
+    VAR ara = CALCULATE([Mitjana de llargs], dim_any[periode_ordre] = 6)
+    RETURN IF(NOT ISBLANK(abans) && NOT ISBLANK(ara), FORMAT(abans, "0.0", "ca-ES") & " → " & FORMAT(ara, "0.0", "ca-ES"))
+
+-- Part de tiratges amb curts i llargs senars del 1900 al 1935 i al segle XXI.
+Canvi dels tiratges senars =
+    VAR abans = CALCULATE([% de tiratges senars], dim_any[periode_ordre] = 2)
+    VAR ara = CALCULATE([% de tiratges senars], dim_any[periode_ordre] = 6)
+    RETURN IF(NOT ISBLANK(abans) && NOT ISBLANK(ara), FORMAT(abans, "0.0%", "ca-ES") & " → " & FORMAT(ara, "0.0%", "ca-ES"))
+
+-- Part de sardanes amb 33 curts del 1900 al 1935 i al segle XXI.
+Canvi dels 33 curts =
+    VAR abans = CALCULATE([% amb 33 curts], dim_any[periode_ordre] = 2)
+    VAR ara = CALCULATE([% amb 33 curts], dim_any[periode_ordre] = 6)
+    RETURN IF(NOT ISBLANK(abans) && NOT ISBLANK(ara), FORMAT(abans, "0.0%", "ca-ES") & " → " & FORMAT(ara, "0.0%", "ca-ES"))
+
+-- Part de sardanes amb menys de 70 llargs del 1900 al 1935 i al segle XXI.
+Canvi dels llargs curts =
+    VAR abans = CALCULATE([% amb menys de 70 llargs], dim_any[periode_ordre] = 2)
+    VAR ara = CALCULATE([% amb menys de 70 llargs], dim_any[periode_ordre] = 6)
+    RETURN IF(NOT ISBLANK(abans) && NOT ISBLANK(ara), FORMAT(abans, "0.0%", "ca-ES") & " → " & FORMAT(ara, "0.0%", "ca-ES"))
+
+-- Compassos en deu tirades de les sardanes del 1900 al 1935 i de les del segle XXI.
+Canvi de les deu tirades =
+    VAR abans = CALCULATE([Compassos en deu tirades, mitjana], dim_any[periode_ordre] = 2)
+    VAR ara = CALCULATE([Compassos en deu tirades, mitjana], dim_any[periode_ordre] = 6)
+    RETURN IF(NOT ISBLANK(abans) && NOT ISBLANK(ara), FORMAT(abans, "#,0", "ca-ES") & " → " & FORMAT(ara, "#,0", "ca-ES"))
+
+-- La dècada amb més sardanes estrenades.
+-- Format: 0
+Dècada amb més estrenes =
+    VAR t = ADDCOLUMNS(VALUES(dim_any[decada]), "@n", [Sardanes estrenades])
+    RETURN MAXX(TOPN(1, t, [@n], DESC, dim_any[decada], ASC), dim_any[decada])
+
+-- Sardanes estrenades la dècada que en té més.
+-- Format: #,0
+Estrenes de la millor dècada =
+    MAXX(VALUES(dim_any[decada]), [Sardanes estrenades])
 
 -- ======================================================================
 -- 05 Què falta
@@ -408,3 +547,125 @@ Sardanes de dos compositors =
 -- Format: #,0
 Files del fet =
     COUNTROWS(fact_sardana)
+
+-- ======================================================================
+-- 10 Concentració
+-- ======================================================================
+
+-- El valor del mig: la meitat dels compositors tenen menys sardanes i l’altra meitat, més.
+-- Format: 0.#
+Mediana de sardanes per compositor =
+    VAR t = ADDCOLUMNS(CALCULATETABLE(VALUES(fact_sardana[compositor_id]), fact_sardana[te_compositor] = TRUE()), "@n", CALCULATE([Sardanes]))
+    RETURN MEDIANX(t, [@n])
+
+-- Quants compositors calen, començant pels que n’han fet més, per sumar la meitat de les sardanes.
+-- Format: #,0
+Compositors que fan la meitat =
+    VAR t = ADDCOLUMNS(CALCULATETABLE(VALUES(fact_sardana[compositor_id]), fact_sardana[te_compositor] = TRUE()), "@n", CALCULATE([Sardanes]))
+    VAR total = SUMX(t, [@n])
+    VAR ordenats =
+        ADDCOLUMNS(
+            t,
+            "@abans",
+                VAR nFila = [@n]
+                VAR idFila = fact_sardana[compositor_id]
+                RETURN SUMX(FILTER(t, [@n] > nFila || ([@n] = nFila && fact_sardana[compositor_id] < idFila)), [@n])
+        )
+    RETURN IF(total > 0, COUNTROWS(FILTER(ordenats, [@abans] < total / 2)))
+
+-- Part dels compositors que sumen la meitat de les sardanes.
+-- Format: 0.0%
+% dels compositors que fan la meitat =
+    DIVIDE([Compositors que fan la meitat], [Compositors])
+
+-- Compositors que només tenen una sardana al catàleg.
+-- Format: #,0
+Compositors amb una sola sardana =
+    CALCULATE([Compositors], dim_compositor[tram_ordre] = 1)
+
+-- Part dels compositors que només tenen una sardana.
+-- Format: 0.0%
+% amb una sola sardana =
+    DIVIDE([Compositors amb una sola sardana], [Compositors])
+
+-- Part dels compositors que cauen a cada tram de producció.
+-- Format: 0.0%
+% dels compositors del tram =
+    DIVIDE(
+        [Compositors],
+        CALCULATE([Compositors], REMOVEFILTERS(dim_compositor[tram_sardanes], dim_compositor[tram_ordre]))
+    )
+
+-- Part de les sardanes que han fet els compositors de cada tram de producció.
+-- Format: 0.0%
+% de les sardanes del tram =
+    DIVIDE(
+        [Sardanes amb compositor],
+        CALCULATE([Sardanes amb compositor], REMOVEFILTERS(dim_compositor[tram_sardanes], dim_compositor[tram_ordre]))
+    )
+
+-- Part de les sardanes que sumen els compositors fins a aquest percentil, començant pels que n’han fet més.
+-- Format: 0.0%
+% acumulat de sardanes =
+    VAR p = MAX(dim_compositor[percentil])
+    RETURN
+        IF(
+            NOT ISBLANK(p),
+            DIVIDE(
+                CALCULATE([Sardanes amb compositor], dim_compositor[percentil] <= p),
+                CALCULATE([Sardanes amb compositor], REMOVEFILTERS(dim_compositor[percentil]))
+            )
+        )
+
+-- Línia de referència: la part de sardanes que sumarien si tots els compositors n’haguessin fet les mateixes.
+-- Format: 0%
+Si tots en fessin les mateixes =
+    DIVIDE(MAX(dim_compositor[percentil]), 100)
+
+-- ======================================================================
+-- 11 Preguntes
+-- ======================================================================
+
+-- Resposta a la pregunta «D’on són els compositors?», amb les xifres del model.
+Resposta · D’on són =
+    VAR t =
+        ADDCOLUMNS(
+            CALCULATETABLE(VALUES(dim_comarca[comarca]), dim_comarca[ambit] = "Comarca"),
+            "@c", [Compositors],
+            "@h", [Compositors per 100.000 habitants]
+        )
+    VAR ambCompositors = COUNTROWS(FILTER(t, [@c] > 0))
+    VAR mes = TOPN(1, t, [@c], DESC, dim_comarca[comarca], ASC)
+    VAR perHab = TOPN(1, t, [@h], DESC, dim_comarca[comarca], ASC)
+    RETURN
+        ambCompositors & " de les " & COUNTROWS(t) & " comarques tenen algun compositor. La que en té més: "
+            & MAXX(mes, dim_comarca[comarca]) & " (" & FORMAT(MAXX(mes, [@c]), "#,0", "ca-ES") & "). Per habitant: "
+            & MAXX(perHab, dim_comarca[comarca]) & ", amb " & FORMAT(MAXX(perHab, [@h]), "#,0.0", "ca-ES") & " per cada 100.000."
+
+-- Resposta a la pregunta «Quan se n’han estrenat més?», amb les xifres del model.
+Resposta · Quan =
+    "L’any amb més estrenes és el " & [Any amb més estrenes] & " (" & FORMAT([Estrenes del millor any], "#,0", "ca-ES") & "). La dècada amb més, la del "
+        & [Dècada amb més estrenes] & " (" & FORMAT([Estrenes de la millor dècada], "#,0", "ca-ES") & "). Dels quatre anys de la Guerra Civil només n’hi consten "
+        & FORMAT(CALCULATE([Sardanes estrenades], dim_any[periode_ordre] = 3), "#,0", "ca-ES") & "."
+
+-- Resposta a la pregunta «Qui les ha fet?», amb les xifres del model.
+Resposta · Qui =
+    FORMAT([Compositors que fan la meitat], "#,0", "ca-ES") & " compositors (el " & FORMAT([% dels compositors que fan la meitat], "0.0%", "ca-ES") & ") han fet la meitat de les sardanes, i "
+        & FORMAT([Compositors amb una sola sardana], "#,0", "ca-ES") & " (el " & FORMAT([% amb una sola sardana], "0.0%", "ca-ES") & ") només en tenen una. Qui n’ha fet més: "
+        & CALCULATE([Compositor amb més sardanes], dim_compositor[es_conegut] = TRUE()) & "."
+
+-- Resposta a la pregunta «Com és un tiratge normal?», amb les xifres del model.
+Resposta · Com =
+    "La meitat de les sardanes tenen " & [Curts de la meitat central] & " curts i " & [Llargs de la meitat central] & " llargs. El tiratge més habitual, "
+        & [Tiratge més habitual] & ", només és l’" & FORMAT([% del tiratge més habitual], "0.0%", "ca-ES") & ": n’hi ha " & FORMAT([Tiratges diferents], "#,0", "ca-ES")
+        & " de diferents. El " & FORMAT([% de tiratges senars], "0.0%", "ca-ES") & " tenen curts i llargs senars."
+
+-- Resposta a la pregunta «Han canviat els tiratges amb els anys?», amb les xifres del model.
+Resposta · Han canviat =
+    "Del 1900–1935 al segle XXI. Mitjana de curts: " & [Canvi dels curts] & ". Mitjana de llargs: " & [Canvi dels llargs]
+        & ". Tiratges senars: " & [Canvi dels tiratges senars] & ". Sardanes amb menys de 70 llargs: " & [Canvi dels llargs curts] & "."
+
+-- Resposta a la pregunta «Què falta al catàleg?», amb les xifres del model.
+Resposta · Què falta =
+    "Tenen el lloc de naixement del compositor el " & FORMAT([% amb lloc], "0.0%", "ca-ES") & " de les sardanes; completant-ne 25 compositors pujaria al "
+        & FORMAT([Cobertura amb 25 compositors més], "0.0%", "ca-ES") & ". Tenen tiratge el " & FORMAT([% amb tiratge], "0.0%", "ca-ES") & " i any d’estrena el " & FORMAT([% amb any], "0.0%", "ca-ES") & "."

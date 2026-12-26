@@ -4,7 +4,7 @@ Definició del model semàntic en format TMDL (Tabular Model Definition Language
 
 | Fitxer | Contingut |
 |---|---|
-| [mesures.dax](mesures.dax) | Les 61 mesures DAX en un sol fitxer, per carpetes, amb la descripció i el format de cadascuna |
+| [mesures.dax](mesures.dax) | Les 99 mesures DAX en un sol fitxer, per carpetes, amb la descripció i el format de cadascuna |
 | [definition/tables/](definition/tables/) | Una taula per fitxer: columnes, ordenacions, carpetes i, a `mesures.tmdl`, les mesures |
 | [definition/relationships.tmdl](definition/relationships.tmdl) | Les tres relacions del model en estrella |
 | [definition/expressions.tmdl](definition/expressions.tmdl) | La connexió Direct Lake amb la Lakehouse |
@@ -21,13 +21,15 @@ Tres relacions, totes d’un a molts des de la dimensió cap al fet: `fact_sarda
 | Carpeta | Mesures | Per a què |
 |---|---|---|
 | 01 Catàleg | 9 | Sardanes, compositors i compositores |
-| 02 Tiratge | 6 | Curts, llargs i tiratges més habituals |
+| 02 Tiratge | 20 | Curts, llargs, mediana, meitat central i tiratges més habituals |
 | 03 Territori | 6 | Indicador, classe de color i títol del mapa |
-| 04 Evolució | 4 | Estrenes per any i tendències |
+| 04 Evolució | 13 | Estrenes per any i per dècada, i com han canviat els tiratges |
 | 05 Què falta | 15 | Cobertura de cada dada i què convé completar primer |
 | 06 Cerca | 2 | Títols de les llistes del cercador |
 | 07 Fitxa del compositor | 5 | Dades de la fitxa d’un compositor |
 | 08 Fitxa de la sardana | 11 | Dades i context de la fitxa d’una sardana |
 | 09 Qualitat de dades | 3 | Controls sobre el fet |
+| 10 Concentració | 9 | Com es reparteix la producció entre els compositors |
+| 11 Preguntes | 6 | Les sis respostes de la pàgina Preguntes, escrites amb les xifres del model |
 
 El model no té columnes ni taules calculades, que Direct Lake no admet: tot el que no és una mesura es calcula a la capa gold amb SQL de Spark.
