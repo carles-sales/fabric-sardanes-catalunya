@@ -125,6 +125,55 @@ table dim_compositor
 		summarizeBy: none
 		sourceColumn: es_conegut
 
+	/// Sardanes del compositor a tot el catàleg.
+	column n_sardanes
+		dataType: int64
+		formatString: #,0
+		displayFolder: Producció
+		lineageTag: 1f0352e4-954d-536d-871b-2d9f2bd34279
+		sourceLineageTag: n_sardanes
+		summarizeBy: none
+		sourceColumn: n_sardanes
+
+	/// Tram segons les sardanes que ha fet: 1, de 2 a 5, de 6 a 20, de 21 a 100, més de 100.
+	column tram_sardanes
+		dataType: string
+		displayFolder: Producció
+		lineageTag: febf611c-28dd-50f9-830a-5b415d3707a4
+		sourceLineageTag: tram_sardanes
+		summarizeBy: none
+		sourceColumn: tram_sardanes
+		sortByColumn: tram_ordre
+
+	column tram_ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 45c56f36-5ef1-5180-a205-f7865902ec9e
+		sourceLineageTag: tram_ordre
+		summarizeBy: none
+		sourceColumn: tram_ordre
+
+	/// Posició del compositor, de més a menys sardanes.
+	column rang
+		dataType: int64
+		formatString: #,0
+		displayFolder: Producció
+		lineageTag: df6c8bc1-5255-55c0-8558-93860eecdd03
+		sourceLineageTag: rang
+		summarizeBy: none
+		sourceColumn: rang
+
+	/// Grup de l’1 al 100: l’1 és l’1% de compositors amb més sardanes.
+	column percentil
+		dataType: int64
+		formatString: 0
+		displayFolder: Producció
+		lineageTag: efeb982b-f6c6-56f2-88d7-b01b801fd0c1
+		sourceLineageTag: percentil
+		summarizeBy: none
+		sourceColumn: percentil
+
 	partition dim_compositor = entity
 		mode: directLake
 		source

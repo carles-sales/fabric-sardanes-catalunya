@@ -82,6 +82,25 @@ table fact_sardana
 		summarizeBy: none
 		sourceColumn: tiratge
 
+	/// Tram dels llargs: menys de 70, de 70 a 79, de 80 a 89, 90 o més.
+	column llargs_tram
+		dataType: string
+		displayFolder: Tiratge
+		lineageTag: 60273f35-1000-5e08-a339-da1daa6ebd04
+		sourceLineageTag: llargs_tram
+		summarizeBy: none
+		sourceColumn: llargs_tram
+		sortByColumn: llargs_tram_ordre
+
+	column llargs_tram_ordre
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7bf82f51-ee7a-5b0a-bed4-8d3045fb8ab5
+		sourceLineageTag: llargs_tram_ordre
+		summarizeBy: none
+		sourceColumn: llargs_tram_ordre
+
 	/// Data d’estrena, només quan se’n sap el dia.
 	column data_estrena
 		dataType: dateTime
