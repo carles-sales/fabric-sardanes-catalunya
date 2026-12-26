@@ -75,7 +75,7 @@ El codi per reproduir-ho és al repositori: el pipeline i les consultes, a [pipe
 - Terracota per als curts i blau per als llargs a tot l’informe.
 - Les autories (qui ha fet què) tenen taula silver pròpia: la fan servir el fet i la dimensió de compositors, i la regla de quedar-se només amb els compositors identificats s’escriu una sola vegada.
 - Mediana i meitat central (percentils 25 i 75) per dir què és un tiratge normal, i no només la mitjana: hi ha tiratges des de 8 fins a 161 compassos.
-- El tram de producció, el rang i el percentil de cada compositor es calculen a la capa gold amb tot el catàleg, perquè Direct Lake no admet columnes calculades. No canvien amb els filtres.
+- El tram de producció, el rang i el percentil de cada compositor es calculen a la capa gold amb tot el catàleg, i no amb columnes calculades del model: així queden desats a la taula Delta i serveixen per ordenar. No canvien amb els filtres.
 - Per comparar èpoques es fan servir dos períodes amb prou sardanes: 1900–1935 (1.642 amb tiratge) i segle XXI (5.329). La dècada del 1900 sola en té 168.
 - Quan dues sèries no són curts i llargs, van en dos gràfics petits de costat i no en un de sol amb dos colors: el blau queda reservat per als llargs.
 - La pàgina «Preguntes» no té cap xifra escrita a mà: si canvien les dades, canvien les frases.
