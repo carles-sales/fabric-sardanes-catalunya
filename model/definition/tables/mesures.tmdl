@@ -125,7 +125,7 @@ table mesures
 		displayFolder: 03 Territori
 		lineageTag: 0a0e7ab4-8480-5fb7-a9eb-c63972b572d4
 
-	/// Grup de l’1 al 5 que dona el color del mapa: cada grup té una cinquena part de les comarques amb dades.
+	/// Classe de l’1 al 5 que dona el color del mapa, segons quina part de les comarques amb dades té un valor més petit. Les comarques empatades comparteixen classe.
 	measure 'Classe mapa' =
 			VAR v = [Indicador mapa]
 			VAR t = FILTER(ADDCOLUMNS(ALLSELECTED(dim_comarca[comarca]), "@v", [Indicador mapa]), [@v] > 0)
